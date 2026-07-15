@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIGBANG — The AI Advertising Layer of Robinhood Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nosifer&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-deep:#050d09;
+  --bg-panel:#0b1c13;
+  --bg-panel-2:#0e2318;
+  --line:#1e3a28;
+  --green:#a6ff2f;
+  --green-dim:#5c8a2e;
+  --orange:#ff8a2b;
+  --orange-deep:#d9520a;
+  --pumpkin:#d9691a;
+  --pumpkin-dark:#a84812;
+  --text:#eaf3ec;
+  --muted:#8fa89b;
+  --gold:#e8c77e;
+  --parchment:#e9d9ad;
+  --parchment-dark:#3a2e1a;
+  --font-display:'Nosifer', system-ui, serif;
+  --font-body:'Space Grotesk', sans-serif;
+  --font-mono:'JetBrains Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg-deep);
+  color:var(--text);
+  font-family:var(--font-body);
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* ---------- ambient background ---------- */
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.vine{position:fixed;pointer-events:none;z-index:1;opacity:.5;}
+.vine.left{top:0;left:-10px;height:100vh;}
+.vine.right{top:0;right:-10px;height:100vh;}
+
+.grain{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+section, header, footer{position:relative;z-index:3;}
+
+::selection{background:var(--orange);color:#100;}
+
+/* ---------- nav ---------- */
+header{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 5vw;
+  background:linear-gradient(180deg, rgba(5,13,9,.96), rgba(5,13,9,.85));
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-weight:700;letter-spacing:.08em;color:var(--green);font-size:1.15rem;text-decoration:none;}
+.logo svg{filter:drop-shadow(0 0 6px var(--green));}
+nav ul{list-style:none;display:flex;gap:2.4rem;font-family:var(--font-mono);font-size:.82rem;letter-spacing:.06em;}
+nav a{color:var(--muted);text-decoration:none;transition:color .25s;position:relative;}
+nav a.active,nav a:hover{color:var(--green);}
+nav a.active::after{content:'';position:absolute;left:0;right:0;bottom:-8px;height:2px;background:var(--green);box-shadow:0 0 8px var(--green);}
+.btn-launch{
+  font-family:var(--font-mono);font-size:.8rem;font-weight:600;letter-spacing:.04em;
+  background:var(--green);color:#08130b;padding:.65rem 1.3rem;border-radius:999px;
+  border:none;cursor:pointer;display:flex;align-items:center;gap:.4rem;
+  box-shadow:0 0 0 rgba(166,255,47,.5);
+  transition:box-shadow .3s, transform .2s;
+}
+.btn-launch:hover{box-shadow:0 0 22px rgba(166,255,47,.55);transform:translateY(-1px);}
+.burger{display:none;background:none;border:none;color:var(--green);font-size:1.6rem;cursor:pointer;}
+
+/* ---------- hero ---------- */
+.hero{
+  min-height:92vh;
+  padding:6vw 5vw 4vw;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  overflow:hidden;
+}
+.moon{
+  position:absolute;top:6%;left:4%;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle at 38% 35%, #fdf3d0, #e8cf8f 55%, #b99a55 100%);
+  box-shadow:0 0 70px 18px rgba(232,207,143,.35);
+  z-index:2;
+}
+.moon::before,.moon::after{content:'';position:absolute;border-radius:50%;background:rgba(150,120,60,.35);}
+.moon::before{width:26px;height:26px;top:30px;left:34px;}
+.moon::after{width:16px;height:16px;top:78px;left:90px;}
+.bat{position:absolute;width:34px;height:18px;opacity:.85;animation:flap 2.6s ease-in-out infinite, drift 14s linear infinite;}
+.eyebrow{
+  font-family:var(--font-mono);color:var(--orange);letter-spacing:.35em;font-size:.75rem;text-transform:uppercase;margin-bottom:1.4rem;
+}
+h1.brand{
+  font-family:var(--font-display);
+  font-size:clamp(3.2rem,9vw,7.2rem);
+  line-height:.95;
+  color:var(--orange);
+  -webkit-text-stroke:1px #ffb066;
+  text-shadow:0 0 18px rgba(255,138,43,.55), 0 0 46px rgba(217,82,10,.35);
+  letter-spacing:.02em;
+  position:relative;
+}
+.drip{position:relative;display:inline-block;}
+.tagline{
+  font-family:var(--font-mono);
+  color:var(--green);
+  background:rgba(30,58,40,.5);
+  border:1px solid var(--line);
+  padding:.5rem 1.6rem;
+  border-radius:999px;
+  letter-spacing:.15em;
+  font-size:.95rem;
+  margin:1.6rem 0 1.6rem;
+}
+.hero p.desc{max-width:640px;color:var(--muted);font-size:1.02rem;line-height:1.7;margin-bottom:2.4rem;}
+.hero-actions{display:flex;gap:1rem;margin-bottom:3rem;flex-wrap:wrap;justify-content:center;}
+.btn-primary{
+  font-family:var(--font-mono);font-weight:600;font-size:.85rem;letter-spacing:.04em;
+  background:linear-gradient(135deg,var(--orange),var(--orange-deep));
+  color:#160800;padding:.85rem 1.8rem;border-radius:10px;border:none;cursor:pointer;
+  box-shadow:0 8px 26px rgba(217,82,10,.35);
+}
+.btn-ghost{
+  font-family:var(--font-mono);font-weight:600;font-size:.85rem;letter-spacing:.04em;
+  background:transparent;color:var(--green);padding:.85rem 1.8rem;border-radius:10px;border:1px solid var(--green-dim);cursor:pointer;
+}
+.btn-ghost:hover{border-color:var(--green);}
+
+.hero-scene{
+  position:relative;width:100%;max-width:1180px;
+  display:flex;align-items:flex-end;justify-content:center;gap:2vw;
+  margin-top:1rem;
+}
+.pumpkin-duo{display:flex;align-items:flex-end;gap:-10px;position:relative;z-index:3;}
+.sign{
+  position:absolute;right:2%;bottom:8%;
+  font-family:var(--font-mono);font-size:.78rem;letter-spacing:.08em;color:#cbd6c9;
+  background:linear-gradient(180deg,#4a3520,#2c2013);
+  border:2px solid #6b4a26;padding:.9rem 1.3rem;border-radius:4px;
+  box-shadow:0 10px 20px rgba(0,0,0,.4);
+  text-align:left;transform:rotate(-2deg);
+  display:none;
+}
+.sign div{padding:.15rem 0;border-top:1px dashed rgba(255,255,255,.15);}
+.sign div:first-child{border-top:none;}
+.guard{position:absolute;right:0;bottom:0;z-index:2;opacity:.92;}
+
+/* ---------- section shared ---------- */
+.section{padding:6rem 5vw;}
+.section-arch{
+  background:var(--bg-panel);
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  border-radius:60px 60px 0 0;
+  margin-top:-40px;
+}
+.section-title{
+  text-align:center;font-family:var(--font-mono);letter-spacing:.15em;
+  color:var(--green);font-size:1.6rem;text-transform:uppercase;margin-bottom:3.4rem;
+  display:flex;align-items:center;justify-content:center;gap:1rem;
+}
+.section-title .spark{color:var(--orange);}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease, transform .7s ease;}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+/* ---------- how it works ---------- */
+.steps{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:1rem;position:relative;
+}
+.steps::before{
+  content:'';position:absolute;top:38px;left:6%;right:6%;height:0;
+  border-top:2px dashed var(--line);z-index:0;
+}
+.step{
+  background:var(--bg-panel-2);border:1px solid var(--line);border-radius:14px;
+  padding:1.6rem 1rem 1.4rem;text-align:center;position:relative;z-index:1;
+  transition:transform .3s, border-color .3s, box-shadow .3s;
+}
+.step:hover{transform:translateY(-8px);border-color:var(--green-dim);box-shadow:0 16px 30px rgba(0,0,0,.35);}
+.step-num{
+  width:34px;height:34px;border-radius:50%;background:var(--bg-deep);border:2px solid var(--green);
+  color:var(--green);font-family:var(--font-mono);font-weight:700;font-size:.85rem;
+  display:flex;align-items:center;justify-content:center;margin:0 auto .9rem;
+}
+.step-icon{font-size:1.7rem;margin-bottom:.7rem;}
+.step h3{font-size:.86rem;letter-spacing:.03em;margin-bottom:.5rem;color:var(--text);}
+.step p{font-size:.76rem;color:var(--muted);line-height:1.5;}
+
+/* ---------- why / mission ---------- */
+.why-mission{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;}
+.why-mission .col h3{
+  font-family:var(--font-mono);color:var(--orange);letter-spacing:.06em;font-size:1.1rem;margin-bottom:1.2rem;
+}
+.why-mission ul{list-style:none;}
+.why-mission li{display:flex;gap:.7rem;color:var(--muted);font-size:.92rem;line-height:1.6;margin-bottom:.7rem;}
+.why-mission li::before{content:'✓';color:var(--green);font-weight:700;}
+.jack-o{grid-column:1 / -1;display:flex;justify-content:center;margin:1rem 0 -1rem;}
+
+/* ---------- token utility ---------- */
+.token-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1.6rem;
+}
+.token-card{
+  background:var(--bg-panel-2);border:1px solid var(--line);border-radius:16px;
+  padding:2rem 1.3rem;text-align:center;transition:transform .3s, border-color .3s;
+  cursor:default;
+}
+.token-card:hover{transform:translateY(-6px) scale(1.02);border-color:var(--orange);}
+.pumpkin-badge{
+  width:64px;height:58px;margin:0 auto .9rem;position:relative;
+}
+.token-card h4{font-size:.82rem;letter-spacing:.03em;margin-bottom:.5rem;}
+.token-card p{font-size:.75rem;color:var(--muted);line-height:1.5;}
+
+/* ---------- roadmap + tech ---------- */
+.rm-tech{display:grid;grid-template-columns:1.5fr 1fr;gap:3rem;}
+.roadmap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem;}
+.scroll-card{
+  position:relative;
+  background:linear-gradient(180deg,var(--parchment),#d8c48c);
+  color:#2c2013;border-radius:10px;padding:1.6rem 1.2rem 1.3rem;
+  box-shadow:0 12px 24px rgba(0,0,0,.4);
+  transform:rotate(var(--rot,0deg));
+  transition:transform .3s;
+}
+.scroll-card:nth-child(1){--rot:-1.2deg;}
+.scroll-card:nth-child(2){--rot:1deg;}
+.scroll-card:nth-child(3){--rot:-.8deg;}
+.scroll-card:nth-child(4){--rot:1.3deg;}
+.scroll-card:hover{transform:rotate(0deg) translateY(-4px);}
+.scroll-card::before{content:'';position:absolute;top:-8px;left:0;right:0;height:14px;
+  background:repeating-linear-gradient(90deg,#c9b378 0 6px,#b89f60 6px 12px);border-radius:8px 8px 0 0;}
+.scroll-card h4{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;margin:.4rem 0 .8rem;color:var(--pumpkin-dark);}
+.scroll-card ul{list-style:none;font-size:.72rem;line-height:1.65;}
+.scroll-card li::before{content:'▸ ';color:#8a5a1c;}
+.scroll-card .phase-tag{font-family:var(--font-mono);font-size:.68rem;color:#7a9257;margin-top:.7rem;display:block;font-weight:700;}
+
+.tech-list{display:flex;flex-direction:column;gap:1.3rem;}
+.tech-item{display:flex;gap:1rem;align-items:flex-start;}
+.tech-icon{font-size:1.3rem;filter:drop-shadow(0 0 6px rgba(166,255,47,.4));}
+.tech-item h4{font-family:var(--font-mono);font-size:.85rem;color:var(--green);margin-bottom:.3rem;letter-spacing:.02em;}
+.tech-item p{font-size:.78rem;color:var(--muted);line-height:1.55;}
+
+/* ---------- footer ---------- */
+footer{
+  padding:3rem 5vw;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.4rem;
+  border-top:1px solid var(--line);
+}
+.footer-brand{display:flex;flex-direction:column;gap:.3rem;}
+.footer-brand .logo{font-size:1.2rem;}
+.footer-brand span{font-size:.75rem;color:var(--muted);}
+.footer-loop{font-family:var(--font-mono);font-size:.85rem;letter-spacing:.05em;color:var(--muted);display:flex;gap:.6rem;flex-wrap:wrap;}
+.footer-loop b{color:var(--orange);font-weight:600;}
+.built-on{display:flex;align-items:center;gap:.6rem;font-size:.8rem;color:var(--muted);text-align:right;}
+.built-on b{color:var(--green);display:block;}
+
+/* ---------- keyframes ---------- */
+@keyframes flap{0%,100%{transform:scaleY(1);}50%{transform:scaleY(.45);}}
+@keyframes drift{from{transform:translateX(0);}to{transform:translateX(-40px);}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1);}94%,98%{transform:scaleY(.1);}}
+@keyframes flicker{0%,100%{opacity:1;}45%{opacity:.82;}55%{opacity:1;}70%{opacity:.9;}}
+@keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+
+/* ---------- responsive ---------- */
+@media (max-width:1000px){
+  .steps{grid-template-columns:repeat(3,1fr);row-gap:2.2rem;}
+  .steps::before{display:none;}
+  .token-grid{grid-template-columns:repeat(2,1fr);}
+  .rm-tech{grid-template-columns:1fr;}
+  .roadmap-grid{grid-template-columns:repeat(2,1fr);}
+  .why-mission{grid-template-columns:1fr;}
+}
+@media (max-width:680px){
+  nav ul{position:fixed;top:70px;left:0;right:0;background:var(--bg-panel);flex-direction:column;
+    padding:1.4rem 2rem;gap:1.2rem;border-bottom:1px solid var(--line);transform:translateY(-130%);transition:transform .3s;}
+  nav ul.open{transform:translateY(0);}
+  .burger{display:block;}
+  .steps{grid-template-columns:repeat(2,1fr);}
+  .token-grid{grid-template-columns:1fr 1fr;}
+  .roadmap-grid{grid-template-columns:1fr;}
+  h1.brand{font-size:14vw;}
+  .moon{width:90px;height:90px;top:3%;}
+  footer{flex-direction:column;align-items:flex-start;text-align:left;}
+  .built-on{text-align:left;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div class="grain"></div>
+
+<header>
+  <a href="#" class="logo">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2 L14 9 L21 9 L15.5 13.5 L17.5 21 L12 16.8 L6.5 21 L8.5 13.5 L3 9 L10 9 Z" fill="#a6ff2f"/></svg>
+    BIGBANG
+  </a>
+  <nav><ul id="navList">
+    <li><a href="#home" class="active">HOME</a></li>
+    <li><a href="#features">FEATURES</a></li>
+    <li><a href="#token">TOKEN UTILITY</a></li>
+    <li><a href="#roadmap">ROADMAP</a></li>
+    <li><a href="#about">ABOUT</a></li>
+  </ul></nav>
+  <button class="btn-launch">LAUNCH APP 🦇</button>
+  <button class="burger" id="burger">☰</button>
+</header>
+
+<section class="hero" id="home">
+  <div class="moon" id="moon"></div>
+  <svg class="bat" style="top:14%;left:22%;animation-delay:0s" viewBox="0 0 34 18"><path d="M17 6 C13 -2 4 0 0 6 C6 4 10 8 12 11 C13 8 15 7 17 9 C19 7 21 8 22 11 C24 8 28 4 34 6 C30 0 21 -2 17 6Z" fill="#1a1410"/></svg>
+  <svg class="bat" style="top:20%;left:68%;animation-delay:.6s;animation-duration:2.1s" viewBox="0 0 34 18"><path d="M17 6 C13 -2 4 0 0 6 C6 4 10 8 12 11 C13 8 15 7 17 9 C19 7 21 8 22 11 C24 8 28 4 34 6 C30 0 21 -2 17 6Z" fill="#1a1410"/></svg>
+  <svg class="bat" style="top:9%;left:80%;animation-delay:.3s" viewBox="0 0 34 18"><path d="M17 6 C13 -2 4 0 0 6 C6 4 10 8 12 11 C13 8 15 7 17 9 C19 7 21 8 22 11 C24 8 28 4 34 6 C30 0 21 -2 17 6Z" fill="#1a1410"/></svg>
+
+  <p class="eyebrow">The AI Advertising Layer of Robinhood Network</p>
+  <h1 class="brand drip">BIGBANG</h1>
+  <p class="tagline">SMARTER ADS. BIGGER IMPACT.</p>
+  <p class="desc">BIGBANG is an AI-powered advertising protocol built on the Robinhood Network, designed to connect the right projects with the right audiences through intelligent automation and blockchain analytics.</p>
+
+  <div class="hero-actions">
+    <button class="btn-primary">Launch Campaign Builder</button>
+    <button class="btn-ghost">Read Whitepaper</button>
+  </div>
+
+  <div class="hero-scene reveal" id="pumpkinScene">
+    <svg width="100%" viewBox="0 0 900 340" style="max-width:820px">
+      <ellipse cx="230" cy="300" rx="200" ry="26" fill="#000" opacity=".35"/>
+      <g id="pumpkinBig">
+        <path d="M40 220 Q10 130 130 110 Q160 60 190 110 Q310 130 280 220 Q290 300 160 300 Q30 300 40 220Z" fill="#d9691a"/>
+        <path d="M40 220 Q10 130 130 110 Q160 60 190 110 Q310 130 280 220 Q290 300 160 300 Q30 300 40 220Z" fill="url(#pshade)"/>
+        <path d="M160 60 Q150 30 170 12" stroke="#3c6b2c" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <ellipse cx="105" cy="185" rx="30" ry="34" fill="#fdf6e3"/>
+        <ellipse cx="195" cy="185" rx="30" ry="34" fill="#fdf6e3"/>
+        <circle class="eye-l" cx="112" cy="190" r="12" fill="#1a1108"/>
+        <circle class="eye-r" cx="188" cy="190" r="12" fill="#1a1108"/>
+        <path d="M120 245 Q160 225 200 245 Q180 260 160 250 Q140 260 120 245Z" fill="#1a1108"/>
+      </g>
+      <g id="pumpkinSmall" transform="translate(430,60)">
+        <path d="M0 190 Q-25 115 80 100 Q105 60 130 100 Q235 115 210 190 Q220 250 105 250 Q-10 250 0 190Z" fill="#c9600f"/>
+        <path d="M105 60 Q98 34 114 20" stroke="#3c6b2c" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <ellipse cx="65" cy="160" rx="22" ry="25" fill="#fdf6e3"/>
+        <ellipse cx="140" cy="160" rx="22" ry="25" fill="#fdf6e3"/>
+        <circle class="eye-l2" cx="70" cy="164" r="9" fill="#1a1108"/>
+        <circle class="eye-r2" cx="135" cy="164" r="9" fill="#1a1108"/>
+        <path d="M75 205 Q105 190 135 205 Q118 216 105 209 Q92 216 75 205Z" fill="#1a1108"/>
+      </g>
+      <defs>
+        <linearGradient id="pshade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity=".08"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity=".18"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="sign" id="sign">
+    <div>AI TARGETING</div>
+    <div>REAL-TIME OPTIMIZATION</div>
+    <div>MAXIMUM IMPACT</div>
+  </div>
+</section>
+
+<section class="section section-arch" id="features">
+  <h2 class="section-title reveal"><span class="spark">⚡</span> How BigBang Works <span class="spark">⚡</span></h2>
+  <div class="steps">
+    <div class="step reveal"><div class="step-num">1</div><div class="step-icon">🎯</div><h3>AI Campaign Builder</h3><p>Create campaigns with budget, goals, and targeting.</p></div>
+    <div class="step reveal"><div class="step-num">2</div><div class="step-icon">🧠</div><h3>AI Audience Intelligence</h3><p>AI analyzes on-chain data to find the most relevant audience.</p></div>
+    <div class="step reveal"><div class="step-num">3</div><div class="step-icon">📡</div><h3>Smart Ad Distribution</h3><p>Ads are distributed across Web3 platforms &amp; partners.</p></div>
+    <div class="step reveal"><div class="step-num">4</div><div class="step-icon">📈</div><h3>Real-Time Optimization</h3><p>AI optimizes campaigns for better results and higher ROI.</p></div>
+    <div class="step reveal"><div class="step-num">5</div><div class="step-icon">🤝</div><h3>Creator &amp; Publisher Network</h3><p>Publishers earn rewards for displaying quality ads.</p></div>
+    <div class="step reveal"><div class="step-num">6</div><div class="step-icon">♟️</div><h3>Adaptive Machine Learning</h3><p>AI improves targeting and performance over time.</p></div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="why-mission">
+    <div class="col reveal">
+      <h3>👻 Why BIGBANG Exists?</h3>
+      <ul>
+        <li>Simplify Web3 marketing using AI.</li>
+        <li>Connect projects with the right communities.</li>
+        <li>Deliver intelligent, automated advertising campaigns.</li>
+        <li>Empower creators and developers with AI tools.</li>
+        <li>Establish BIGBANG as the advertising infrastructure of Robinhood Network.</li>
+      </ul>
+    </div>
+    <div class="col reveal">
+      <h3>🎃 Our Mission</h3>
+      <ul>
+        <li>Simplify Web3 marketing using AI.</li>
+        <li>Connect projects with the right communities.</li>
+        <li>Deliver intelligent, automated advertising campaigns.</li>
+        <li>Empower creators and developers with AI tools.</li>
+        <li>Establish BIGBANG as the advertising infrastructure of Robinhood Network.</li>
+      </ul>
+    </div>
+    <div class="jack-o reveal">
+      <svg width="360" height="170" viewBox="0 0 360 170">
+        <g id="jackL" transform="translate(0,30)">
+          <path d="M20 100 Q0 40 60 32 Q75 10 90 32 Q150 40 130 100 Q136 140 75 140 Q14 140 20 100Z" fill="#c9600f"/>
+          <path d="M35 70 L50 85 L35 95Z" fill="#ffb347" class="glow"/>
+          <path d="M115 70 L100 85 L115 95Z" fill="#ffb347" class="glow"/>
+          <path d="M45 110 Q75 95 105 110 Q90 122 75 114 Q60 122 45 110Z" fill="#ffb347" class="glow"/>
+        </g>
+        <g id="jackC" transform="translate(115,0)">
+          <path d="M20 100 Q-5 30 70 20 Q90 -8 110 20 Q185 30 160 100 Q168 150 90 150 Q12 150 20 100Z" fill="#e07016"/>
+          <text x="90" y="95" font-family="JetBrains Mono" font-weight="700" font-size="60" fill="#ffdd7a" text-anchor="middle" class="glow">B</text>
+        </g>
+        <g id="jackR" transform="translate(260,30)">
+          <path d="M20 100 Q0 40 60 32 Q75 10 90 32 Q150 40 130 100 Q136 140 75 140 Q14 140 20 100Z" fill="#c9600f"/>
+          <path d="M35 70 L50 85 L35 95Z" fill="#ffb347" class="glow"/>
+          <path d="M115 70 L100 85 L115 95Z" fill="#ffb347" class="glow"/>
+          <path d="M45 110 Q75 95 105 110 Q90 122 75 114 Q60 122 45 110Z" fill="#ffb347" class="glow"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="section section-arch" id="token">
+  <h2 class="section-title reveal"><span class="spark">⚡</span> Token Utility <span class="spark">⚡</span></h2>
+  <div class="token-grid">
+    <div class="token-card reveal"><div class="pumpkin-badge">🎃</div><h4>AI Advertising Access</h4><p>Unlock campaign builder, smart targeting, premium analytics, and more.</p></div>
+    <div class="token-card reveal"><div class="pumpkin-badge">🧠</div><h4>Premium AI Services</h4><p>Predictive marketing, wallet analytics, AI content suggestions, and more.</p></div>
+    <div class="token-card reveal"><div class="pumpkin-badge">👑</div><h4>Governance</h4><p>Vote on upgrades, standards, treasury, incentives, and proposals.</p></div>
+    <div class="token-card reveal"><div class="pumpkin-badge">🪙</div><h4>Staking</h4><p>Stake BIGBANG to earn rewards, unlock features, and get ad credits.</p></div>
+    <div class="token-card reveal"><div class="pumpkin-badge">💻</div><h4>Developer Ecosystem</h4><p>SDK, API, AI engine, analytics tools, and automation toolkit.</p></div>
+    <div class="token-card reveal"><div class="pumpkin-badge">💼</div><h4>Enterprise Solutions</h4><p>Marketing campaigns, brand promotion, customer acquisition, and more.</p></div>
+    <div class="token-card reveal"><div class="pumpkin-badge">👥</div><h4>Community Rewards</h4><p>Earn BIGBANG by creating, referring, contributing, and engaging.</p></div>
+  </div>
+</section>
+
+<section class="section" id="roadmap">
+  <div class="rm-tech">
+    <div>
+      <h2 class="section-title reveal" style="justify-content:flex-start">🗺️ Roadmap</h2>
+      <div class="roadmap-grid">
+        <div class="scroll-card reveal">
+          <h4>Phase 1 — Foundation</h4>
+          <ul>
+            <li>BIGBANG Token Launch</li>
+            <li>Robinhood Network Deployment</li>
+            <li>Official Website</li>
+            <li>Whitepaper Release</li>
+            <li>Community Launch</li>
+            <li>AI Advertising Prototype</li>
+            <li>Developer Documentation</li>
+          </ul>
+          <span class="phase-tag">Q2 2024</span>
+        </div>
+        <div class="scroll-card reveal">
+          <h4>Phase 2 — AI Advertising Platform</h4>
+          <ul>
+            <li>AI Campaign Builder</li>
+            <li>Wallet-Based Targeting</li>
+            <li>Creator Dashboard</li>
+            <li>Real-Time Analytics</li>
+            <li>Marketing SDK</li>
+            <li>Brand Partnership Program</li>
+            <li>AI Recommendation Engine</li>
+          </ul>
+          <span class="phase-tag">Q4 2024</span>
+        </div>
+        <div class="scroll-card reveal">
+          <h4>Phase 3 — Ecosystem Expansion</h4>
+          <ul>
+            <li>Cross-Chain Advertising</li>
+            <li>Influencer Marketplace</li>
+            <li>NFT Advertising Support</li>
+            <li>Enterprise Dashboard</li>
+            <li>Mobile Application</li>
+            <li>AI Content Generator</li>
+            <li>Multi-Language Support</li>
+          </ul>
+          <span class="phase-tag">Q2 2025</span>
+        </div>
+        <div class="scroll-card reveal">
+          <h4>Phase 4 — Decentralized Ad Network</h4>
+          <ul>
+            <li>DAO Governance</li>
+            <li>Global Advertising Marketplace</li>
+            <li>Autonomous AI Campaign Manager</li>
+            <li>Universal Advertising SDK</li>
+            <li>Cross-Chain Marketing Infra</li>
+            <li>Enterprise Integrations</li>
+            <li>Decentralized Creator Economy</li>
+          </ul>
+          <span class="phase-tag">Q4 2025+</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2 class="section-title reveal" style="justify-content:flex-start">🔮 Core Technology</h2>
+      <div class="tech-list">
+        <div class="tech-item reveal"><span class="tech-icon">☀️</span><div><h4>AI Advertising Engine</h4><p>Automates campaign creation, audience targeting, and optimization.</p></div></div>
+        <div class="tech-item reveal"><span class="tech-icon">🧩</span><div><h4>Wallet Intelligence Layer</h4><p>Analyzes wallet behavior and on-chain activity for precise targeting.</p></div></div>
+        <div class="tech-item reveal"><span class="tech-icon">📊</span><div><h4>Predictive Analytics</h4><p>Forecast campaign performance and maximize advertising ROI.</p></div></div>
+        <div class="tech-item reveal"><span class="tech-icon">🔗</span><div><h4>Cross-Chain Marketing Infrastructure</h4><p>Connect campaigns across multiple blockchain ecosystems.</p></div></div>
+        <div class="tech-item reveal"><span class="tech-icon">♻️</span><div><h4>Adaptive Machine Learning</h4><p>Continuously learns and improves targeting accuracy.</p></div></div>
+        <div class="tech-item reveal"><span class="tech-icon">🏗️</span><div><h4>Scalable Web3 Infrastructure</h4><p>Enterprise-grade infrastructure built to support millions of AI-powered ad campaigns.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-brand">
+    <a href="#" class="logo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2 L14 9 L21 9 L15.5 13.5 L17.5 21 L12 16.8 L6.5 21 L8.5 13.5 L3 9 L10 9 Z" fill="#a6ff2f"/></svg>
+      BIGBANG
+    </a>
+    <span>The AI Advertising Layer of Robinhood Network.</span>
+  </div>
+  <div class="footer-loop"><b>Create</b> • <b>Target</b> • <b>Optimize</b> • <b>Grow</b></div>
+  <div class="built-on">🍃 <span>Built on<br><b>Robinhood Network</b></span></div>
+</footer>
+
+<script>
+/* starfield */
+const cvs = document.getElementById('stars');
+const ctx = cvs.getContext('2d');
+let stars = [];
+function resize(){
+  cvs.width = innerWidth; cvs.height = innerHeight;
+  stars = Array.from({length: Math.floor(innerWidth/6)}, () => ({
+    x: Math.random()*cvs.width, y: Math.random()*cvs.height*0.75,
+    r: Math.random()*1.4+.2, s: Math.random()*0.02+0.005, p: Math.random()*Math.PI*2
+  }));
+}
+resize(); addEventListener('resize', resize);
+function drawStars(t){
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  ctx.fillStyle = '#eaf3ec';
+  stars.forEach(st=>{
+    const alpha = 0.3 + Math.abs(Math.sin(t*st.s + st.p))*0.7;
+    ctx.globalAlpha = alpha;
+    ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 7); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(drawStars);
+}
+requestAnimationFrame(drawStars);
+
+/* nav */
+const burger = document.getElementById('burger');
+const navList = document.getElementById('navList');
+burger.addEventListener('click', ()=> navList.classList.toggle('open'));
+navList.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+  navList.classList.remove('open');
+  navList.querySelectorAll('a').forEach(x=>x.classList.remove('active'));
+  a.classList.add('active');
+}));
+
+/* moon parallax */
+const moon = document.getElementById('moon');
+addEventListener('scroll', ()=>{
+  const y = scrollY * 0.15;
+  moon.style.transform = `translateY(${y}px)`;
+});
+
+/* pumpkin eye blink randomizer via CSS class toggle */
+document.querySelectorAll('#pumpkinBig .eye-l, #pumpkinBig .eye-r').forEach(el=>{
+  el.style.transformOrigin = 'center';
+  el.style.animation = `blink ${4+Math.random()*3}s infinite`;
+});
+document.querySelectorAll('#pumpkinSmall .eye-l2, #pumpkinSmall .eye-r2').forEach(el=>{
+  el.style.transformOrigin = 'center';
+  el.style.animation = `blink ${3.5+Math.random()*3}s infinite`;
+});
+document.querySelectorAll('.glow').forEach(el=>{
+  el.style.animation = `flicker ${2+Math.random()*2}s infinite`;
+});
+
+/* scroll reveal */
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* launch button micro-interaction */
+document.querySelectorAll('.btn-launch,.btn-primary').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    b.style.transform = 'scale(.95)';
+    setTimeout(()=> b.style.transform = '', 150);
+  });
+});
+</script>
+</body>
+</html>
